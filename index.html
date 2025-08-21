@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Supermercado Verde & Laranja</title>
+  <style>
+    :root{
+      --bg:#0f172a;           /* slate-900 */
+      --panel:#111827;        /* gray-900 */
+      --card:#0b1224;         /* deep */
+      --soft:#1f2937;         /* gray-800 */
+      --text:#e5e7eb;         /* gray-200 */
+      --muted:#a1a1aa;        /* zinc-400 */
+      --primary:#22c55e;      /* green-500 */
+      --primary-600:#16a34a;  /* green-600 */
+      --accent:#f97316;       /* orange-500 */
+      --accent-600:#ea580c;   /* orange-600 */
+      --warn:#ef4444;         /* red-500 */
+      --ok:#10b981;           /* emerald */
+      --ring: rgba(34,197,94,.35);
+      --shadow: 0 10px 25px rgba(0,0,0,.35), 0 2px 8px rgba(0,0,0,.25);
+    }
+
+    *{ box-sizing: border-box; }
+    html, body { height: 100%; }
+    body{
+      margin:0; background: radial-gradient(1200px 700px at 20% -10%, rgba(34,197,94,.15), transparent),
+                                radial-gradient(1000px 600px at 120% 10%, rgba(249,115,22,.12), transparent),
+                                var(--bg);
+      color: var(--text); font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    }
+
+    /* Layout */
+    header{
+      position: sticky; top:0; z-index: 50; backdrop-filter: blur(10px);
+      background: linear-gradient( to right, rgba(15,23,42,.85), rgba(15,23,42,.65));
+      border-bottom: 1px solid rgba(255,255,255,.05);
+    }
+    .wrap{ max-width: 1150px; margin: 0 auto; padding: 0 16px; }
+    .row{ display:flex; align-items:center; gap:16px; }
+
+    .brand{ display:flex; align-items:center; gap:10px; padding:14px 0; }
+    .logo{ width:36px; height:36px; border-radius:12px; background:
+       conic-gradient(from 220deg,var(--primary),var(--accent));
+       box-shadow: inset 0 0 0 3px rgba(255,255,255,.15), 0 6px 18px rgba(34,197,94,.25);
+    }
+    .brand span{ font-weight:800; letter-spacing:.3px; }
+    nav{ margin-left:auto; display:flex; gap:8px; flex-wrap:wrap; }
+    .nav-btn{
+      appearance:none; border:1px solid rgba(255,255,255,.08); color:var(--text);
+      background: linear-gradient(180deg, #0d152b, #0a1122);
+      padding:10px 14px; border-radius: 12px; cursor:pointer; font-weight:600;
+      transition:.2s transform, .2s border-color, .2s background;
+    }
+    .nav-btn.active, .nav-btn:hover{ border-color: var(--accent); }
+
+    .cta-cart{
+      display:flex; align-items:center; gap:10px; border:1px solid rgba(255,255,255,.08);
+      padding:9px 12px; border-radius: 14px; background: linear-gradient(180deg, #0d152b, #0a1122);
+      cursor:pointer; font-weight:700;
+    }
+
+    main{ padding: 24px 0 56px; }
+
+    .grid{
+      display:grid; grid-template-columns: repeat(12,1fr); gap:16px;
+    }
+
+    /* Cards */
+    .card{
+      background: linear-gradient(180deg, #0b1224, #0b1224 60%, #09101f);
+      border:1px solid rgba(255,255,255,.06);
+      box-shadow: var(--shadow);
+      border-radius: 18px; overflow:hidden;
+    }
+
+    .hero{ padding: 26px; display:flex; align-items:center; justify-content:space-between; gap:24px; }
+    .hero h1{ margin:0; font-size: clamp(22px, 3.2vw, 34px); line-height:1.1 }
+    .hero p{ margin:8px 0 0; color: var(--muted); }
+    .badge{
+      display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border-radius:999px; font-weight:700; letter-spacing:.3px;
+      background: linear-gradient(90deg, rgba(34,197,94,.15), rgba(249,115,22,.15));
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .hero-ill{
+      min-width: 260px; height: 140px; border-radius: 16px; border:1px dashed rgba(255,255,255,.18);
+      background:
+        radial-gradient(300px 120px at -10% 110%, rgba(34,197,94,.25), transparent),
+        radial-gradient(300px 140px at 110% -10%, rgba(249,115,22,.25), transparent),
+        repeating-conic-gradient(from 0deg, rgba(255,255,255,.06) 0 8deg, transparent 8deg 16deg);
+    }
+
+    /* Product list */
+    #produtos .tools{ display:flex; gap:8px; flex-wrap:wrap; padding:16px; }
+    input[type="search"], input[type="text"], input[type="email"], input[type="password"], input[type="tel"], input[type="number"], input[type="date"], select{
+      width:100%; padding:12px 12px; border-radius: 12px; border:1px solid rgba(255,255,255,.08);
+      background:#0a1225; color:var(--text); outline:none; transition:.2s border-color, .2s box-shadow;
+    }
+    input:focus, select:focus{ border-color: var(--primary); box-shadow: 0 0 0 4px var(--ring); }
+
+    .product-card{ display:flex; flex-direction:column; }
+    .product-img{ height:160px; background: radial-gradient(140px 60px at 30% 15%, rgba(34,197,94,.25), transparent),
+                                 radial-gradient(120px 50px at 70% 85%, rgba(249,115,22,.25), transparent),
+                                 linear-gradient(180deg, #0e1831, #0a1122);
+                    display:grid; place-items:center; }
+    .product-img span{ font-size: 42px; }
+    .product-body{ padding:14px; display:flex; gap:10px; flex-direction:column; }
+    .price{ font-weight:800; font-size: 18px; }
+    .btn{ appearance:none; border:none; cursor:pointer; font-weight:800; border-radius: 12px; padding:11px 14px; }
+    .btn-primary{ background: linear-gradient(180deg, var(--primary), var(--primary-600)); color:#06210f; }
+    .btn-accent{ background: linear-gradient(180deg, var(--accent), var(--accent-600)); color:#2a0c02; }
+    .btn-ghost{ background: transparent; border:1px solid rgba(255,255,255,.12); color:var(--text); }
+
+    /* Sections */
+    section{ display:none; }
+    section.active{ display:block; }
+
+    /* Cart */
+    .cart-table{ width:100%; border-collapse: collapse; }
+    .cart-table th, .cart-table td{ padding:12px; border-bottom: 1px solid rgba(255,255,255,.06); text-align:left; }
+    .qty{ display:inline-flex; align-items:center; border:1px solid rgba(255,255,255,.12); border-radius: 10px; overflow:hidden; }
+    .qty button{ background:transparent; border:none; color:var(--text); padding:6px 10px; cursor:pointer; }
+    .qty input{ width:46px; text-align:center; background:#0a1225; border:none; color:var(--text); padding:6px; }
+
+    .summary{ background: linear-gradient(180deg,#0d152b,#0a1122); border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:16px; }
+    .summary .row{ justify-content:space-between; }
+
+    /* Auth / Account */
+    .grid-2{ display:grid; grid-template-columns: 1fr; gap:16px; }
+    @media(min-width: 900px){ .grid-2{ grid-template-columns: 1.2fr .8fr; } }
+
+    .help{ font-size:12px; color: var(--muted); }
+    .pill{ display:inline-block; padding:6px 10px; border-radius:999px; background: rgba(249,115,22,.15); border:1px solid rgba(249,115,22,.25); font-weight:700; }
+
+    footer{ color:var(--muted); text-align:center; padding: 28px 0; border-top:1px solid rgba(255,255,255,.06); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap row">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <span>Supermercado <span style="color:var(--accent)">Verde</span> & <span style="color:var(--primary)">Laranja</span></span>
+      </div>
+      <nav>
+        <button class="nav-btn active" data-tab="home">Início</button>
+        <button class="nav-btn" data-tab="produtos">Produtos</button>
+        <button class="nav-btn" data-tab="carrinho">Carrinho (<span id="miniCount">0</span>)</button>
+        <button class="nav-btn" data-tab="checkout">Checkout</button>
+        <button class="nav-btn" data-tab="conta">Conta</button>
+      </nav>
+      <button class="cta-cart" data-tab="carrinho" title="Abrir carrinho">
+        🛒 <span id="miniTotal">R$ 0,00</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Hero -->
+    <section id="home" class="active">
+      <div class="card hero">
+        <div>
+          <div class="badge">🍊🍃 Bem-vindo(a) ao seu mercado online</div>
+          <h1>Ofertas fresquinhas, entrega rápida e pagamentos fáceis (Pix, cartão ou boleto).</h1>
+          <p>Cadastre-se, aplique <span class="pill">BEMVINDO10</span> no checkout e ganhe 10% de desconto na primeira compra.</p>
+        </div>
+        <div class="hero-ill" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- Produtos -->
+    <section id="produtos">
+      <div class="card">
+        <div class="tools">
+          <input id="busca" type="search" placeholder="Buscar produtos..."/>
+          <select id="filtroCat" style="max-width:220px">
+            <option value="">Todas as categorias</option>
+            <option>Hortifruti</option>
+            <option>Bebidas</option>
+            <option>Mercearia</option>
+            <option>Higiene</option>
+            <option>Limpeza</option>
+          </select>
+        </div>
+        <div id="listaProdutos" class="grid" style="padding:16px"></div>
+      </div>
+    </section>
+
+    <!-- Carrinho -->
+    <section id="carrinho">
+      <div class="grid">
+        <div class="card" style="grid-column: span 12; padding:16px">
+          <h2 style="margin:6px 0 14px">Seu carrinho</h2>
+          <div class="table-wrap" style="overflow:auto">
+            <table class="cart-table" id="cartTable">
+              <thead>
+                <tr>
+                  <th>Produto</th>
+                  <th>Preço</th>
+                  <th>Qtd</th>
+                  <th>Subtotal</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="cartBody"></tbody>
+            </table>
+          </div>
+          <div class="row" style="justify-content:flex-end; gap:10px; margin-top:16px">
+            <button class="btn btn-ghost" id="limparCarrinho">Limpar carrinho</button>
+            <button class="btn btn-accent" data-tab="checkout">Ir para o checkout →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Checkout -->
+    <section id="checkout">
+      <div class="grid grid-2">
+        <!-- Col esquerda: endereço & pagamento -->
+        <div class="card" style="padding:16px">
+          <h2 style="margin:6px 0 14px">Finalizar compra</h2>
+
+          <h3 style="margin: 12px 0 6px">Endereço de entrega</h3>
+          <form id="formEndereco" class="grid" style="grid-template-columns:1fr 1fr; gap:10px">
+            <input id="chNome" placeholder="Nome completo" required />
+            <input id="chCPF" placeholder="CPF" required />
+            <input id="chEmail" type="email" placeholder="Email" required />
+            <input id="chCel" type="tel" placeholder="Celular" required />
+            <input id="chCEP" placeholder="CEP" required />
+            <input id="chEnd" placeholder="Endereço completo" required />
+          </form>
+
+          <h3 style="margin: 16px 0 6px">Pagamento</h3>
+          <div id="pagamento">
+            <label style="display:flex; gap:8px; align-items:center; margin:6px 0">
+              <input type="radio" name="pay" value="pix" checked> Pix
+            </label>
+            <label style="display:flex; gap:8px; align-items:center; margin:6px 0">
+              <input type="radio" name="pay" value="card"> Cartão de crédito
+            </label>
+            <div id="cardFields" style="display:none; gap:10px" class="grid">
+              <input id="cardNumber" placeholder="Número do cartão"/>
+              <input id="cardName" placeholder="Nome impresso"/>
+              <input id="cardExp" placeholder="Validade (MM/AA)"/>
+              <input id="cardCVV" placeholder="CVV"/>
+            </div>
+            <label style="display:flex; gap:8px; align-items:center; margin:6px 0">
+              <input type="radio" name="pay" value="boleto"> Boleto
+            </label>
+          </div>
+
+          <h3 style="margin: 16px 0 6px">Cupom de desconto</h3>
+          <div class="row" style="gap:8px; align-items:stretch">
+            <input id="cupom" placeholder="Digite seu cupom" style="max-width:260px"/>
+            <button id="aplicarCupom" class="btn btn-primary">Aplicar</button>
+            <span id="cupomMsg" class="help"></span>
+          </div>
+
+          <div class="row" style="margin-top:18px; gap:10px">
+            <button id="finalizarCompra" class="btn btn-accent">Concluir pedido</button>
+            <span class="help">Ao concluir, você concorda com os <a href="#" style="color:var(--accent)">termos</a>.</span>
+          </div>
+        </div>
+
+        <!-- Col direita: resumo -->
+        <aside class="summary">
+          <h3 style="margin:6px 0 10px">Resumo</h3>
+          <div class="row"><span>Itens</span><strong id="sumItens">0</strong></div>
+          <div class="row"><span>Subtotal</span><strong id="sumSubtotal">R$ 0,00</strong></div>
+          <div class="row"><span>Descontos</span><strong id="sumDesconto">- R$ 0,00</strong></div>
+          <div class="row"><span>Frete</span><strong id="sumFrete">R$ 0,00</strong></div>
+          <hr style="border-color: rgba(255,255,255,.08)"/>
+          <div class="row" style="font-size: 20px"><span>Total</span><strong id="sumTotal">R$ 0,00</strong></div>
+          <p class="help" style="margin-top:10px">Use <span class="pill">BEMVINDO10</span> (10%) ou <span class="pill">QUERO5</span> (R$ 5,00). Frete grátis acima de R$ 120.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Conta -->
+    <section id="conta">
+      <div class="grid grid-2">
+        <div class="card" style="padding:16px">
+          <h2 style="margin:6px 0 10px">Entrar</h2>
+          <form id="formLogin" class="grid" style="grid-template-columns:1fr; gap:10px; max-width:420px">
+            <input id="loginEmail" type="email" placeholder="Email" required />
+            <input id="loginSenha" type="password" placeholder="Senha" required />
+            <button class="btn btn-primary" type="submit">Entrar</button>
+            <div class="help" id="loginMsg"></div>
+          </form>
+        </div>
+        <div class="card" style="padding:16px">
+          <h2 style="margin:6px 0 10px">Cadastrar</h2>
+          <form id="formCadastro" class="grid" style="grid-template-columns:1fr 1fr; gap:10px">
+            <input id="cadNome" placeholder="Nome completo" required />
+            <input id="cadCPF" placeholder="CPF" required />
+            <input id="cadEmail" type="email" placeholder="Email" required />
+            <input id="cadCel" type="tel" placeholder="Celular" required />
+            <input id="cadCEP" placeholder="CEP" required />
+            <input id="cadEnd" placeholder="Endereço completo" required />
+            <input id="cadSenha" type="password" placeholder="Senha" required />
+            <input id="cadSenha2" type="password" placeholder="Confirmar senha" required />
+            <div style="grid-column: span 2" class="help">Seus dados ficam salvos no dispositivo (localStorage) apenas para demonstração.</div>
+            <button class="btn btn-accent" type="submit" style="grid-column: span 2">Criar conta</button>
+            <div class="help" id="cadMsg" style="grid-column: span 2"></div>
+          </form>
+        </div>
+      </div>
+
+      <div id="painelUsuario" class="card" style="padding:16px; margin-top:16px; display:none">
+        <div class="row" style="justify-content:space-between">
+          <div>
+            <h3 style="margin:0 0 6px">Olá, <span id="userNome"></span> 👋</h3>
+            <div class="help">CPF <span id="userCPF"></span> • <span id="userEmail"></span> • <span id="userCel"></span> • CEP <span id="userCEP"></span></div>
+          </div>
+          <button id="sair" class="btn btn-ghost">Sair</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    © <span id="ano"></span> Supermercado Verde & Laranja — Projeto front-end demo (sem backend)
+  </footer>
+
+  <script>
+    // --- Utilidades ---
+    const brl = n => n.toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
+    const onlyDigits = v => (v||'').replace(/\D+/g,'');
+
+    function cpfValido(cpf){
+      cpf = onlyDigits(cpf);
+      if(!cpf || cpf.length !== 11 || /^([0-9])\1+$/.test(cpf)) return false;
+      // Cálculo dos dígitos verificadores
+      let soma = 0, resto;
+      for (let i = 1; i <= 9; i++) soma += parseInt(cpf.substring(i-1, i)) * (11 - i);
+      resto = (soma * 10) % 11; if (resto === 10 || resto === 11) resto = 0; if (resto !== parseInt(cpf.substring(9, 10))) return false;
+      soma = 0; for (let i = 1; i <= 10; i++) soma += parseInt(cpf.substring(i-1, i)) * (12 - i);
+      resto = (soma * 10) % 11; if (resto === 10 || resto === 11) resto = 0; return resto === parseInt(cpf.substring(10, 11));
+    }
+
+    function maskCPF(el){
+      let v = onlyDigits(el.value).slice(0,11);
+      v = v.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+      el.value = v;
+    }
+    function maskCEP(el){
+      let v = onlyDigits(el.value).slice(0,8);
+      v = v.replace(/(\d{5})(\d{1,3})$/, '$1-$2');
+      el.value = v;
+    }
+    function maskCel(el){
+      let v = onlyDigits(el.value).slice(0,11);
+      v = v.replace(/(\d{2})(\d)/, '($1) $2')
+           .replace(/(\d{5})(\d{4})$/, '$1-$2');
+      el.value = v;
+    }
+
+    // --- Estado ---
+    const store = {
+      users: JSON.parse(localStorage.getItem('users')||'[]'),
+      currentUser: JSON.parse(localStorage.getItem('currentUser')||'null'),
+      products: [
+        {id:1, nome:'Maçã Gala (kg)', preco:9.99, cat:'Hortifruti', emoji:'🍎'},
+        {id:2, nome:'Banana Nanica (kg)', preco:6.49, cat:'Hortifruti', emoji:'🍌'},
+        {id:3, nome:'Tomate Italiano (kg)', preco:8.59, cat:'Hortifruti', emoji:'🍅'},
+        {id:4, nome:'Arroz 5kg', preco:23.90, cat:'Mercearia', emoji:'🍚'},
+        {id:5, nome:'Feijão Carioca 1kg', preco:9.49, cat:'Mercearia', emoji:'🫘'},
+        {id:6, nome:'Azeite Extra Virgem 500ml', preco:29.90, cat:'Mercearia', emoji:'🫒'},
+        {id:7, nome:'Refrigerante 2L', preco:8.90, cat:'Bebidas', emoji:'🥤'},
+        {id:8, nome:'Suco de Laranja 1L', preco:7.50, cat:'Bebidas', emoji:'🧃'},
+        {id:9, nome:'Água Mineral 1,5L', preco:3.80, cat:'Bebidas', emoji:'💧'},
+        {id:10, nome:'Sabonete em barra', preco:2.99, cat:'Higiene', emoji:'🧼'},
+        {id:11, nome:'Shampoo 400ml', preco:14.90, cat:'Higiene', emoji:'🧴'},
+        {id:12, nome:'Detergente 500ml', preco:2.49, cat:'Limpeza', emoji:'🧽'},
+        {id:13, nome:'Água Sanitária 1L', preco:5.99, cat:'Limpeza', emoji:'🫧'},
+        {id:14, nome:'Papel Higiênico c/12', preco:17.90, cat:'Higiene', emoji:'🧻'},
+        {id:15, nome:'Café 500g', preco:15.90, cat:'Mercearia', emoji:'☕️'}
+      ],
+      cart: JSON.parse(localStorage.getItem('cart')||'[]'),
+      coupons: {
+        'BEMVINDO10': { type:'percent', value:10 },
+        'QUERO5': { type:'amount', value:5 }
+      },
+      appliedCoupon: JSON.parse(localStorage.getItem('coupon')||'null')
+    };
+
+    function save(){
+      localStorage.setItem('users', JSON.stringify(store.users));
+      localStorage.setItem('currentUser', JSON.stringify(store.currentUser));
+      localStorage.setItem('cart', JSON.stringify(store.cart));
+      localStorage.setItem('coupon', JSON.stringify(store.appliedCoupon));
+      updateBadges();
+    }
+
+    // --- Navegação simples entre seções ---
+    const tabs = document.querySelectorAll('.nav-btn, .cta-cart, [data-tab]');
+    const sections = ['home','produtos','carrinho','checkout','conta'];
+    function show(tab){
+      sections.forEach(id=>{
+        document.getElementById(id).classList.toggle('active', id===tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+      if(tab==='produtos') renderProducts();
+      if(tab==='carrinho') renderCart();
+      if(tab==='checkout') renderSummary();
+      if(tab==='conta') renderUserPanel();
+    }
+    tabs.forEach(b=> b.addEventListener('click', e=> show(b.dataset.tab||'carrinho')));
+
+    // --- Render de produtos ---
+    const listEl = document.getElementById('listaProdutos');
+    function renderProducts(){
+      const q = (document.getElementById('busca').value||'').toLowerCase();
+      const cat = document.getElementById('filtroCat').value;
+      const items = store.products.filter(p =>
+        (!q || p.nome.toLowerCase().includes(q)) && (!cat || p.cat===cat)
+      );
+
+      listEl.innerHTML = '';
+      if(items.length===0){
+        listEl.innerHTML = `<div class="card" style="grid-column: span 12; padding:20px">Nada encontrado.</div>`;
+        return;
+      }
+      // grid responsivo
+      listEl.style.gridTemplateColumns = 'repeat( auto-fill, minmax(220px, 1fr) )';
+
+      items.forEach(p=>{
+        const card = document.createElement('div');
+        card.className='card product-card';
+        card.innerHTML = `
+          <div class="product-img"><span>${p.emoji}</span></div>
+          <div class="product-body">
+            <strong>${p.nome}</strong>
+            <span class="help">${p.cat}</span>
+            <div class="row" style="justify-content:space-between">
+              <span class="price">${brl(p.preco)}</span>
+              <button class="btn btn-primary" aria-label="Adicionar ao carrinho">Adicionar</button>
+            </div>
+          </div>`;
+        card.querySelector('button').addEventListener('click', ()=> addToCart(p.id));
+        listEl.appendChild(card);
+      });
+    }
+    document.getElementById('busca').addEventListener('input', renderProducts);
+    document.getElementById('filtroCat').addEventListener('change', renderProducts);
+
+    // --- Carrinho ---
+    function addToCart(id){
+      const item = store.cart.find(i=>i.id===id);
+      if(item) item.qtd += 1; else store.cart.push({ id, qtd:1 });
+      save();
+      updateMini();
+    }
+    function setQty(id, qtd){
+      const it = store.cart.find(i=>i.id===id);
+      if(!it) return; it.qtd = Math.max(1, qtd|0); save(); renderCart();
+    }
+    function removeFromCart(id){
+      store.cart = store.cart.filter(i=>i.id!==id); save(); renderCart();
+    }
+    function clearCart(){ store.cart = []; store.appliedCoupon=null; save(); renderCart(); renderSummary(); }
+
+    function cartLines(){
+      return store.cart.map(c=> ({...c, prod: store.products.find(p=>p.id===c.id)}));
+    }
+
+    function cartTotals(){
+      const lines = cartLines();
+      const items = lines.reduce((a,b)=> a + b.qtd, 0);
+      const subtotal = lines.reduce((a,b)=> a + b.qtd * b.prod.preco, 0);
+      // frete simples
+      const frete = subtotal >= 120 ? 0 : (subtotal>0 ? 15 : 0);
+      let desconto = 0;
+      if(store.appliedCoupon){
+        if(store.appliedCoupon.type==='percent') desconto = subtotal * (store.appliedCoupon.value/100);
+        else desconto = store.appliedCoupon.value;
+      }
+      const total = Math.max(0, subtotal - desconto + frete);
+      return { items, subtotal, desconto, frete, total };
+    }
+
+    function renderCart(){
+      const body = document.getElementById('cartBody');
+      const lines = cartLines();
+      if(lines.length===0){
+        body.innerHTML = `<tr><td colspan="5" class="help">Seu carrinho está vazio.</td></tr>`;
+      } else {
+        body.innerHTML = '';
+        lines.forEach(l=>{
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${l.prod.emoji} ${l.prod.nome}</td>
+            <td>${brl(l.prod.preco)}</td>
+            <td>
+              <div class="qty">
+                <button aria-label="Diminuir" onclick="setQty(${l.id}, ${l.qtd-1})">−</button>
+                <input type="number" min="1" value="${l.qtd}" onchange="setQty(${l.id}, this.value)"/>
+                <button aria-label="Aumentar" onclick="setQty(${l.id}, ${l.qtd+1})">+</button>
+              </div>
+            </td>
+            <td>${brl(l.qtd*l.prod.preco)}</td>
+            <td><button class="btn btn-ghost" onclick="removeFromCart(${l.id})">Remover</button></td>`;
+          body.appendChild(tr);
+        });
+      }
+      updateMini();
+    }
+
+    function updateMini(){
+      const t = cartTotals();
+      document.getElementById('miniCount').textContent = t.items;
+      document.getElementById('miniTotal').textContent = brl(t.total);
+    }
+
+    document.getElementById('limparCarrinho').addEventListener('click', clearCart);
+
+    // --- Checkout ---
+    const pagarRadios = document.querySelectorAll('#pagamento input[name="pay"]');
+    pagarRadios.forEach(r=> r.addEventListener('change', ()=>{
+      document.getElementById('cardFields').style.display = r.value==='card' && r.checked ? 'grid':'none';
+    }));
+
+    function renderSummary(){
+      const {items, subtotal, desconto, frete, total} = cartTotals();
+      document.getElementById('sumItens').textContent = items;
+      document.getElementById('sumSubtotal').textContent = brl(subtotal);
+      document.getElementById('sumDesconto').textContent = `- ${brl(desconto)}`;
+      document.getElementById('sumFrete').textContent = brl(frete);
+      document.getElementById('sumTotal').textContent = brl(total);
+    }
+
+    document.getElementById('aplicarCupom').addEventListener('click', ()=>{
+      const code = (document.getElementById('cupom').value||'').trim().toUpperCase();
+      const msg = document.getElementById('cupomMsg');
+      if(!code){ msg.textContent='Digite um cupom.'; return; }
+      const c = store.coupons[code];
+      if(!c){ msg.textContent='Cupom inválido.'; return; }
+      store.appliedCoupon = c; save(); renderSummary();
+      msg.textContent = c.type==='percent' ? `Cupom aplicado: ${c.value}%` : `Cupom aplicado: R$ ${c.value.toFixed(2)}`;
+    });
+
+    document.getElementById('finalizarCompra').addEventListener('click', ()=>{
+      if(store.cart.length===0){ alert('Seu carrinho está vazio.'); return; }
+      // Validar dados básicos
+      const nome = document.getElementById('chNome').value.trim();
+      const cpf = document.getElementById('chCPF').value.trim();
+      const email = document.getElementById('chEmail').value.trim();
+      const cel = document.getElementById('chCel').value.trim();
+      const cep = document.getElementById('chCEP').value.trim();
+      const end = document.getElementById('chEnd').value.trim();
+      if(!nome || !cpf || !email || !cel || !cep || !end){ alert('Preencha todos os campos de entrega.'); return; }
+      if(!cpfValido(cpf)){ alert('CPF inválido.'); return; }
+
+      const pay = document.querySelector('#pagamento input[name="pay"]:checked').value;
+      if(pay==='card'){
+        const num = document.getElementById('cardNumber').value.trim();
+        const nm = document.getElementById('cardName').value.trim();
+        const exp = document.getElementById('cardExp').value.trim();
+        const cvv = document.getElementById('cardCVV').value.trim();
+        if(!num || !nm || !exp || !cvv){ alert('Preencha os dados do cartão.'); return; }
+      }
+
+      const total = cartTotals().total;
+      // Simula pedido
+      const pedido = {
+        id: Math.floor(Math.random()*900000+100000),
+        quando: new Date().toLocaleString('pt-BR'),
+        itens: cartLines(),
+        total,
+        pay,
+        entrega: { nome, cpf, email, cel, cep, end }
+      };
+      alert(`Pedido #${pedido.id} recebido!\nTotal: ${brl(total)}\nForma de pagamento: ${pay.toUpperCase()}\nObrigado pela compra!`);
+      clearCart();
+      show('home');
+    });
+
+    // --- Autenticação (demo localStorage) ---
+    function renderUserPanel(){
+      const p = document.getElementById('painelUsuario');
+      if(store.currentUser){
+        p.style.display='block';
+        document.getElementById('userNome').textContent = store.currentUser.nome;
+        document.getElementById('userCPF').textContent = store.currentUser.cpf;
+        document.getElementById('userEmail').textContent = store.currentUser.email;
+        document.getElementById('userCel').textContent = store.currentUser.cel;
+        document.getElementById('userCEP').textContent = store.currentUser.cep;
+        // Pré-preenche checkout
+        document.getElementById('chNome').value = store.currentUser.nome;
+        document.getElementById('chCPF').value = store.currentUser.cpf;
+        document.getElementById('chEmail').value = store.currentUser.email;
+        document.getElementById('chCel').value = store.currentUser.cel;
+        document.getElementById('chCEP').value = store.currentUser.cep;
+        document.getElementById('chEnd').value = store.currentUser.end;
+      } else {
+        p.style.display='none';
+      }
+    }
+
+    document.getElementById('formCadastro').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const nome = document.getElementById('cadNome').value.trim();
+      const cpf = document.getElementById('cadCPF').value.trim();
+      const email = document.getElementById('cadEmail').value.trim();
+      const cel = document.getElementById('cadCel').value.trim();
+      const cep = document.getElementById('cadCEP').value.trim();
+      const end = document.getElementById('cadEnd').value.trim();
+      const senha = document.getElementById('cadSenha').value;
+      const senha2 = document.getElementById('cadSenha2').value;
+      const msg = document.getElementById('cadMsg');
+
+      if(!cpfValido(cpf)){ msg.textContent='CPF inválido.'; return; }
+      if(senha !== senha2){ msg.textContent='As senhas não conferem.'; return; }
+      if(store.users.some(u=>u.email===email)){ msg.textContent='Já existe um cadastro com este email.'; return; }
+
+      const novo = { nome, cpf, email, cel, cep, end, senha };
+      store.users.push(novo); store.currentUser = novo; save();
+      msg.textContent='Cadastro realizado e sessão iniciada!';
+      renderUserPanel();
+    });
+
+    document.getElementById('formLogin').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const senha = document.getElementById('loginSenha').value;
+      const msg = document.getElementById('loginMsg');
+      const u = store.users.find(u=>u.email===email && u.senha===senha);
+      if(!u){ msg.textContent='Credenciais inválidas.'; return; }
+      store.currentUser = u; save();
+      msg.textContent='Login realizado!';
+      renderUserPanel();
+    });
+
+    document.getElementById('sair').addEventListener('click', ()=>{
+      store.currentUser = null; save(); renderUserPanel();
+    });
+
+    // Máscaras básicas
+    ['cadCPF','chCPF'].forEach(id=> document.getElementById(id).addEventListener('input', e=> maskCPF(e.target)));
+    ['cadCEP','chCEP'].forEach(id=> document.getElementById(id).addEventListener('input', e=> maskCEP(e.target)));
+    ['cadCel','chCel'].forEach(id=> document.getElementById(id).addEventListener('input', e=> maskCel(e.target)));
+
+    // Inicialização
+    document.getElementById('ano').textContent = new Date().getFullYear();
+    updateMini();
+    renderProducts();
+    renderUserPanel();
+    renderCart();
+  </script>
+</body>
+</html>
